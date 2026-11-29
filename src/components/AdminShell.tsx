@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  AlertTriangle,
   BarChart3,
   Database,
   Dumbbell,
@@ -14,6 +15,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import type { StorageMode } from "@/lib/types";
 
 const NAV_ITEMS = [
   { href: "/", label: "لوحة الإحصائيات", icon: BarChart3 },
@@ -27,7 +29,7 @@ export function AdminShell({
   storageMode,
 }: {
   children: React.ReactNode;
-  storageMode?: "vercel-blob" | "local-json";
+  storageMode?: StorageMode;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -144,7 +146,9 @@ export function AdminShell({
                 <strong className="text-slate-200">
                   {storageMode === "vercel-blob"
                     ? "Vercel Blob (JSON)"
-                    : "ملفات JSON محلية"}
+                    : storageMode === "vercel-unconfigured"
+                      ? "غير مربوط (يلزم Blob)"
+                      : "ملفات JSON محلية"}
                 </strong>
               </span>
             </div>
@@ -163,6 +167,26 @@ export function AdminShell({
 
       {/* Main Content */}
       <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        {storageMode === "vercel-unconfigured" && (
+          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">
+            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-400 mt-0.5" />
+            <div>
+              <div className="font-bold text-amber-300">
+                تنبيه مهم: لم يتم ربط تخزين Vercel Blob لحفظ ملفات JSON بعد
+              </div>
+              <p className="mt-1 text-xs text-amber-100/90 leading-relaxed">
+                سيرفرات Vercel للقراءة فقط ولا تحفظ ملفات على القرص المحلي. لتفعيل الحفظ الدائم في ملفات JSON خلال ثوانٍ: افتح مشروعك على{" "}
+                <strong>Vercel</strong> ← تبويب <strong>Storage</strong> ← اضغط{" "}
+                <strong>Create Database</strong> ← اختر{" "}
+                <strong>Blob</strong> ← اربطه بالمشروع (سيتم إضافة{" "}
+                <code className="rounded bg-black/30 px-1 py-0.5">
+                  BLOB_READ_WRITE_TOKEN
+                </code>{" "}
+                تلقائياً) ← ثم اضغط <strong>Redeploy</strong>.
+              </p>
+            </div>
+          </div>
+        )}
         {children}
       </main>
     </div>

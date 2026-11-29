@@ -100,8 +100,10 @@ export interface PromoCodeWithMeta extends PromoCode {
   totalRevenue: number;
 }
 
+export type StorageMode = "vercel-blob" | "local-json" | "vercel-unconfigured";
+
 export interface DashboardStats {
-  storageMode: "vercel-blob" | "local-json";
+  storageMode: StorageMode;
   pricing: {
     monthly: number;
     yearly: number;
